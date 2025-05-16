@@ -53,7 +53,7 @@ cards.forEach(c -> {
     SignatureHelper.enable(c.cardID, true);
 });
 
-return new EasyUnlock().cards(cards).title("这是标题").tip("提示：噶人闷机械战神特别强");
+return new EasyUnlock().cards(cards).title("这是标题，基米！").tip("提示：噶人闷机械战神特别强");
 ```
 
 这样会生成一个包括这三张牌的升级版的异画解锁界面，并且标题和提示很有基米精神。
