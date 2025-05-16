@@ -18,7 +18,23 @@
 如果是为原版卡添加异画，则需要使用 `SignatureHelper.addUnlockConditions(jsonFilePath)` 和 `SignatureHelper.addIllustrators(jsonFilePath)`：
 
 ```java
-public static void addUnlockConditions(String jsonFile) { ... }
+public static void addUnlockConditions(String jsonFilePath) { ... }
 
-public static void addIllustrators(String jsonFile) { ... }
+public static void addIllustrators(String jsonFilePath) { ... }
+```
+
+两个参数都是 json 文件的路径。
+
+json 文件的内容直接才用 `"cardID": "内容"` 的格式即可，例如如果给原版的机械降神添加解锁条件和画师信息，就需要这样写：
+
+```json
+{
+  "DeusExMachina": "这里写解锁条件"
+}
+```
+
+```json
+{
+  "DeusExMachina": "这里写画师信息，例如画师 ID 或者 Pixiv ID 之类"
+}
 ```
