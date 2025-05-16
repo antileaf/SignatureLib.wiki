@@ -57,3 +57,46 @@ return new EasyUnlock().cards(cards).title("这是标题，基米！").tip("提�
 ```
 
 这样会生成一个包括这三张牌的升级版的异画解锁界面，并且标题和提示很有基米精神。
+
+## `EasyUnlockSubscriber`
+
+单独的 `EasyUnlock` 没有什么意义，它唯一的用法就是作为 `EasyUnlockSubscriber.receiveOnGameOver()` 的返回值。
+
+```java
+public interface EasyUnlockSubscriber {
+    default EasyUnlock receiveOnGameOver(GameOverScreen screen) {
+        return null;
+    }
+}
+```
+
+顾名思义，这个接口只有在游戏结束时的结算界面才会被调用。这时候 `AbstractDungeon.player` 和其它数据都还没有清空，可以在这时进行检查——例如是否碎心，是否是 A20 碎心，或者卡组中是否有某张卡。
+
+作为一个接口，异画库并没有实现自动检测，需要调用 `SignatureHelper.registerEasyUnlock(EasyUnlockSubscriber subscriber)` 手动注册。
+
+例如如果只在本局为自定义角色并且是 A20 碎心，并且卡组中有对应牌的情况下才可以解锁异画，可以这样写：
+
+```java
+public class MyEasyUnlock implements EasyUnlockSubscriber {
+    @Override
+    public EasyUnlock receiveOnGameOver(GameOverScreen screen) {
+        if (AbstractDungeon.player instanceof MyCharacter && AbstractDungeon.ascensionLevel >= 20 &&
+                screen instanceof VictoryScreen && CardCrawlGame.dungeon instanceof TheEnding) { // 检测是否碎心
+            ArrayList<String> ids = new ArrayList<>();
+            ids.add("MyModID:PaintballLob");
+            ids.add("MyModID:BubbleGum")
+            ids.add("MyModID:Moments");
+
+            ids.removeAll(id -> Abstractdungeon.player.masterDeck.noneMatch(c -> c.cardID.equals(id));
+
+            return new EasyUnlock().IDs(ids); // cards 为空的 EasyUnlock 会自动被忽略
+        }
+    }
+}
+```
+
+然后在模组核心的 `receivePostInitialize` 里注册即可：
+
+```java
+SignatureHelper.registerEasyUnlock(new MyEasyUnlock());
+```
